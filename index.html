@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corsa Wind 1.0 — Anúncio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0b;--blue:#0a84ff;--red:#ff3b30;--muted:#a0a0a6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Hanken Grotesk',system-ui,sans-serif;background:var(--bg);color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  .tab-radio{position:fixed;opacity:0;pointer-events:none}
+  .nav{position:fixed;top:0;left:0;right:0;z-index:999;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(10,10,11,.70);backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav .nm{font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+  .nav .nm span{font-weight:500;color:#c8c8cc}
+  .tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:3px;border-radius:999px;overflow:auto;max-width:70vw}
+  .tab{font-size:13px;font-weight:700;color:#c8c8cc;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.2s;user-select:none}
+  #tab-ad:checked ~ .nav label[for="tab-ad"], #tab-gallery:checked ~ .nav label[for="tab-gallery"], #tab-videos:checked ~ .nav label[for="tab-videos"], #tab-tech:checked ~ .nav label[for="tab-tech"]{background:#fff;color:#111}
+  .tabview{display:none;min-height:100vh}
+  #tab-ad:checked ~ .views #view-ad, #tab-gallery:checked ~ .views #view-gallery, #tab-videos:checked ~ .views #view-videos, #tab-tech:checked ~ .views #view-tech{display:block}
+
+  .panel{position:relative;height:82vh;overflow:hidden;background:#000}
+  .panel.fixedmedia,.panel.hero{height:104vh}
+  .media{position:absolute;inset:0;overflow:hidden;background:#000}
+  .media img,.media video{position:absolute;left:50%;top:50%;width:100%;height:114%;object-fit:cover;transform:translate(-50%,-50%)}
+  .panel.fixedmedia .media img,.panel.fixedmedia .media video{height:100%}
+  .panel::before,.panel::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
+  .panel::before{top:0;height:30vh;background:linear-gradient(var(--bg),rgba(10,10,11,0))}
+  .panel::after{bottom:0;height:34vh;background:linear-gradient(rgba(10,10,11,0),var(--bg))}
+  .panel.hero::before{height:0}
+  .cap{position:absolute;z-index:3;left:22px;bottom:18vh;max-width:86vw}
+  .cap .lab{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--red);font-weight:800;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+  .cap .ttl{font-size:clamp(30px,9vw,56px);font-weight:800;letter-spacing:-.03em;line-height:.95;text-shadow:0 2px 26px rgba(0,0,0,.6)}
+  .cap .sub{font-size:15px;color:#e6e6ea;font-weight:600;margin-top:4px;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+  .hero .cap{left:0;right:0;bottom:auto;top:16vh;text-align:center;padding:0 20px;margin:auto}
+  .hero .kick{font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--red);font-weight:800;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+  .hero h1{font-size:clamp(52px,16vw,112px);font-weight:800;letter-spacing:-.045em;line-height:.92;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+  .hero .sub2{font-size:clamp(16px,4.6vw,21px);color:#f0f0f3;font-weight:600;margin-top:6px;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+  .chev{position:absolute;left:50%;bottom:15vh;z-index:3;width:15px;height:15px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateX(-50%) rotate(45deg);animation:down 1.8s ease-in-out infinite;opacity:.85}
+  @keyframes down{0%,100%{transform:translateX(-50%) rotate(45deg) translate(0,0);opacity:.4}50%{transform:translateX(-50%) rotate(45deg) translate(3px,3px);opacity:.95}}
+
+  .end{position:relative;z-index:4;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 22px 120px}
+  .end .from{font-size:14px;color:#a0a0a6;letter-spacing:.04em}
+  .end .price{font-size:clamp(50px,14vw,88px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:4px 0}
+  .end .neg{font-size:14px;color:#a0a0a6}
+  .end .loc{font-size:15px;color:#c8c8cc;font-weight:500;margin:6px 0 22px}
+  .end .loc b{color:#fff;font-weight:700}
+  .specline{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px;margin-bottom:30px}
+  .chip{font-size:12.5px;font-weight:600;color:#e6e6ea;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:7px 13px;border-radius:999px}
+  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;letter-spacing:-.01em;padding:14px 30px;border-radius:980px;text-decoration:none;transition:transform .2s,background .2s}
+  .btn:hover{background:#3d9bff;transform:scale(1.03)}
+  .btn svg{width:19px;height:19px;fill:#fff}
+  .end .fine{margin-top:18px;font-size:12px;color:#79797f;max-width:420px}
+
+  .content{padding:86px 14px 90px;background:var(--bg)}
+  .gtitle{text-align:center;margin:10px 0 22px}
+  .gtitle h2{font-size:clamp(28px,8vw,42px);font-weight:800;letter-spacing:-.03em}
+  .gtitle p{color:#9a9aa0;font-size:14px;margin-top:4px}
+  .grid{column-count:2;column-gap:10px;max-width:1100px;margin:0 auto}
+  @media(min-width:680px){.grid{column-count:3}}
+  .grid figure{position:relative;break-inside:avoid;margin:0 0 10px;border-radius:16px;overflow:hidden;cursor:pointer;background:#161618;min-height:180px}
+  .grid figure::before{content:"";position:absolute;inset:0;background-image:var(--bg);background-size:cover;background-position:center;filter:blur(18px);transform:scale(1.15);opacity:.55}
+  .grid img{position:relative;z-index:1;width:100%;display:block;transition:transform .4s ease}
+  .grid figure:hover img{transform:scale(1.03)}
+  .video-grid{display:grid;grid-template-columns:1fr;gap:16px;max-width:900px;margin:0 auto}
+  @media(min-width:780px){.video-grid{grid-template-columns:1fr 1fr}}
+  .video-card{background:#151517;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px;box-shadow:0 18px 45px rgba(0,0,0,.25)}
+  .video-card video{width:100%;max-height:70vh;border-radius:12px;background:#000;display:block}
+  .spec-wrap{max-width:980px;margin:0 auto;padding:10px 0 40px}
+  .spec-hero{text-align:center;margin:14px auto 28px;max-width:760px}
+  .spec-hero h2{font-size:clamp(34px,9vw,58px);font-weight:800;letter-spacing:-.045em}
+  .spec-hero p{color:#c8c8cc;font-size:16px;margin-top:8px;line-height:1.5}
+  .spec-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:760px){.spec-grid{grid-template-columns:1fr 1fr}}
+  .spec-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:22px;padding:20px;text-align:left}
+  .spec-card h3{font-size:20px;margin-bottom:14px;letter-spacing:-.02em}
+  .spec-list{list-style:none;display:grid;gap:10px}
+  .spec-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .spec-list li:last-child{border-bottom:none;padding-bottom:0}
+  .spec-list span{color:#aaaab0;font-size:13px}
+  .spec-list b{font-size:14px;text-align:right}
+  .spec-note{font-size:12px;color:#8f8f96;line-height:1.4;margin-top:14px}
+  .lightbox{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;padding:20px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px}
+  .lightbox .x{position:absolute;top:16px;right:18px;font-size:34px;color:#fff;cursor:pointer;line-height:1;opacity:.9}
+  @media(max-width:620px){.nav{padding:0 8px}.nav .nm{font-size:12px}.tabs{max-width:66vw}.tab{font-size:12px;padding:7px 10px}}
+</style>
+<script>
+  function openLightbox(src){
+    const lb=document.getElementById('lightbox');
+    const img=document.getElementById('lbimg');
+    if(lb&&img){img.src=src;lb.classList.add('on');}
+  }
+  function closeLightbox(){
+    const lb=document.getElementById('lightbox');
+    if(lb) lb.classList.remove('on');
+  }
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.name === 'tabs'){
+      document.querySelectorAll('video').forEach(v => v.pause());
+      setTimeout(() => window.scrollTo(0,0), 0);
+    }
+  });
+</script>
+</head>
+<body>
+  <input class="tab-radio" type="radio" name="tabs" id="tab-ad" checked>
+  <input class="tab-radio" type="radio" name="tabs" id="tab-gallery">
+  <input class="tab-radio" type="radio" name="tabs" id="tab-videos">
+  <input class="tab-radio" type="radio" name="tabs" id="tab-tech">
+
+  <div class="nav">
+    <div class="nm">Corsa Wind <span>· R$ 16.500</span></div>
+    <div class="tabs">
+      <label class="tab" for="tab-ad">Anúncio</label>
+      <label class="tab" for="tab-gallery">Fotos</label>
+      <label class="tab" for="tab-videos">Vídeos</label>
+      <label class="tab" for="tab-tech">Ficha técnica</label>
+    </div>
+  </div>
+
+  <div class="views">
+    <main id="view-ad" class="tabview">
+      <section class="panel hero fixedmedia">
+        <div class="media"><video src="assets/video-principal-sem-audio.mp4" autoplay muted loop playsinline preload="auto" aria-label="Corsa Wind vermelho em vídeo"></video></div>
+        <div class="cap"><div class="kick">98/99</div><h1>Corsa Wind</h1><div class="sub2">1.0 · Vermelho · Curitiba · Placa iniciada em A</div></div>
+        <span class="chev"></span>
+      </section>
+      <section class="panel"><div class="media"><img src="assets/foto-01.jpg" alt="Frente do Corsa"></div>
+        <div class="cap"><div class="lab">Frente 3/4</div><div class="ttl">Conservado</div><div class="sub">Cor vermelha e acabamento preservado</div></div></section>
+      <section class="panel"><div class="media"><img src="assets/foto-02.jpg" alt="Lateral do Corsa"></div>
+        <div class="cap"><div class="lab">Lateral</div><div class="ttl">Wind 1.0</div><div class="sub">2 portas · 5 lugares · pneus novos</div></div></section>
+      <section class="panel"><div class="media"><img src="assets/foto-09.jpg" alt="Traseira do Corsa"></div>
+        <div class="cap"><div class="lab">Traseira</div><div class="ttl">Pronto pra rodar</div><div class="sub">Sem débitos · revisões em dia</div></div></section>
+      <section class="panel"><div class="media"><img src="assets/foto-05.jpg" alt="Interior amplo do Corsa"></div>
+        <div class="cap"><div class="lab">Interior</div><div class="ttl">Bem cuidado</div><div class="sub">Rádio Pioneer, câmbio manual e vidros elétricos</div></div></section>
+      <section class="panel"><div class="media"><img src="assets/foto-04.jpg" alt="Painel do Corsa"></div>
+        <div class="cap"><div class="lab">Painel</div><div class="ttl">229.822 km</div><div class="sub">Motor Chevrolet 1.0 · 4 cilindros</div></div></section>
+      <section class="end">
+        <div class="from">Valor</div><div class="price">R$ 16.500</div><div class="neg">Aceito proposta</div><div class="loc"><b>Curitiba</b> · Paraná</div>
+        <div class="specline">
+          <span class="chip">Motor Chevrolet 1.0 · 4 cilindros</span><span class="chip">Manual · 5 marchas</span><span class="chip">Gasolina</span><span class="chip">230.000 km</span><span class="chip">Pneus novos</span><span class="chip">Placa iniciada em A</span><span class="chip">Sem débitos</span><span class="chip">Revisão mecânica em dia</span><span class="chip">Revisão elétrica em dia</span><span class="chip">Vidros elétricos</span><span class="chip">Alarme com controle</span><span class="chip">Chave reserva</span><span class="chip">Rádio Pioneer</span>
+        </div>
+        <a class="btn" href="https://wa.me/5541999669192?text=Ol%C3%A1!%20Tenho%20interesse%20no%20Corsa%20Wind%201.0%2098%2F99%20anunciado%20por%20R%24%2016.500." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15l-1.4 5 5.1-1.3A10 10 0 1012 2zm5.7 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.5-1.2-2.9s.7-2 .9-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.3.1.6-.1 1.3z"/></svg>
+          Falar no WhatsApp
+        </a>
+        <div class="fine">Veículo sem débitos, com revisões mecânica e elétrica realizadas em dia. Aceito vistoria com mecânico de confiança do comprador.</div>
+      </section>
+    </main>
+
+    <section id="view-gallery" class="tabview content">
+      <div class="gtitle"><h2>Fotos</h2><p>Corsa Wind 1.0 · 1998/1999 · Curitiba</p></div>
+      <div class="grid">
+        <figure style="--bg:url(assets/foto-01.jpg)"><img src="assets/foto-01.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-02.jpg)"><img src="assets/foto-02.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-03.jpg)"><img src="assets/foto-03.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-04.jpg)"><img src="assets/foto-04.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-05.jpg)"><img src="assets/foto-05.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-06.jpg)"><img src="assets/foto-06.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-07.jpg)"><img src="assets/foto-07.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-08.jpg)"><img src="assets/foto-08.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-09.jpg)"><img src="assets/foto-09.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+        <figure style="--bg:url(assets/foto-10.jpg)"><img src="assets/foto-10.jpg" alt="Foto do Corsa Wind" loading="lazy" onclick="openLightbox(this.src)"></figure>
+      </div>
+    </section>
+
+    <section id="view-videos" class="tabview content">
+      <div class="gtitle"><h2>Vídeos</h2><p>Veja detalhes do veículo em vídeo</p></div>
+      <div class="video-grid">
+        <div class="video-card"><video src="assets/video-01.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-02.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-03.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-04.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-05.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-06.mp4" controls preload="metadata" playsinline></video></div>
+        <div class="video-card"><video src="assets/video-07.mp4" controls preload="metadata" playsinline></video></div>
+      </div>
+    </section>
+
+    <section id="view-tech" class="tabview content">
+      <div class="spec-wrap">
+        <div class="spec-hero"><h2>Ficha técnica</h2><p>Corsa Wind 1.0, ano/modelo 1998/1999, cor vermelha, placa iniciada em A, sem débitos, pneus novos e revisões mecânica e elétrica em dia.</p></div>
+        <div class="spec-grid">
+          <div class="spec-card"><h3>Dados do veículo</h3><ul class="spec-list">
+            <li><span>Modelo</span><b>Chevrolet Corsa Wind</b></li><li><span>Ano/modelo</span><b>1998/1999</b></li><li><span>Cor</span><b>Vermelha</b></li><li><span>Portas</span><b>2 portas</b></li><li><span>Combustível</span><b>Gasolina</b></li><li><span>Quilometragem</span><b>229.822 km</b></li><li><span>Localização</span><b>Curitiba/PR</b></li><li><span>Débitos</span><b>Não possui</b></li>
+          </ul></div>
+          <div class="spec-card"><h3>Motor Chevrolet 1.0</h3><ul class="spec-list">
+            <li><span>Motorização</span><b>1.0 gasolina</b></li><li><span>Cilindros</span><b>4 cilindros em linha</b></li><li><span>Alimentação</span><b>Injeção eletrônica</b></li><li><span>Câmbio</span><b>Manual de 5 marchas</b></li><li><span>Potência</span><b>Aprox. 60 cv*</b></li><li><span>Perfil</span><b>Econômico e simples de manter</b></li>
+          </ul><div class="spec-note">*Potência aproximada conforme versão do Corsa Wind 1.0 da época. Recomenda-se confirmar pelo documento/manual do veículo.</div></div>
+          <div class="spec-card"><h3>Itens e acessórios</h3><ul class="spec-list">
+            <li><span>Vidros</span><b>Elétricos</b></li><li><span>Alarme</span><b>Com controle</b></li><li><span>Chave</span><b>Reserva</b></li><li><span>Som</span><b>Rádio Pioneer</b></li><li><span>Pneus</span><b>Novos</b></li><li><span>Direção</span><b>Mecânica</b></li>
+          </ul></div>
+          <div class="spec-card"><h3>Manutenção e documentação</h3><ul class="spec-list">
+            <li><span>Revisão mecânica</span><b>Em dia</b></li><li><span>Revisão elétrica</span><b>Em dia</b></li><li><span>Documentação</span><b>Sem débitos</b></li><li><span>Vistoria</span><b>Aceita com mecânico</b></li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()"><span class="x">&times;</span><img id="lbimg" alt="Foto ampliada do Corsa"></div>
+</body>
+</html>
