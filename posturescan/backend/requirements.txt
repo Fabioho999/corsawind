@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+numpy>=1.26
+opencv-python-headless>=4.9
+mediapipe>=0.10.20
+reportlab>=4.1
+pillow>=10.0

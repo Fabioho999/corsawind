@@ -1,0 +1,4 @@
+storage/
+posturescan.db
+__pycache__/
+.venv/
